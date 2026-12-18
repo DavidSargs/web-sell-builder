@@ -1,0 +1,30 @@
+{
+  "id": "starter",
+  "name": "Starter (stub)",
+  "description": "Very simple one-page template used to test the pipeline until the real templates are ready. Works for any local business.",
+  "version": "0.1.0",
+  "niches": ["*"],
+  "defaultColors": { "primary": "#c6f432", "accent": "#111418" },
+  "tiers": {
+    "simple": {
+      "label": "Simple",
+      "sections": ["header", "hero", "services", "hours", "contact"],
+      "requires": { "photos": 1 }
+    },
+    "medium": {
+      "label": "Medium",
+      "sections": ["header", "hero", "about-stats", "services", "gallery", "reviews", "hours", "contact-map"],
+      "requires": { "photos": 3, "reviews": 1 }
+    },
+    "wow": {
+      "label": "Wow",
+      "sections": ["header", "hero-fullbleed", "stats-animated", "services", "gallery", "reviews", "hours", "contact-map", "sticky-action-bar"],
+      "requires": { "photos": 3, "reviews": 3 }
+    }
+  },
+  "fields": {
+    "required": ["business.name", "business.category", "business.phone | business.email | business.mapsUrl"],
+    "recommended": ["business.pitch", "business.hours", "business.rating", "brand.logo", "brand.colors", "mainAction", "services", "reviews", "photos"],
+    "photoSlots": ["Wide shot of the inside", "Equipment or products", "People / service in action", "Building or sign"]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "0.1",
+  "id": "example-001",
+  "language": "en",
+  "business": {
+    "name": "Example Gym",
+    "category": "Gym",
+    "pitch": "Open 6 AM to 10 PM every day, with free weights, classes and personal trainers.",
+    "address": "Jl. Example 1, Kuta, Badung, Bali 80361",
+    "phone": "+62 361 000000",
+    "email": null,
+    "website": null,
+    "mapsUrl": "https://maps.google.com/?q=-8.72,115.17",
+    "location": { "lat": -8.72, "lng": 115.17 },
+    "hours": { "lines": ["Monday: 6:00 AM – 10:00 PM", "Tuesday: 6:00 AM – 10:00 PM", "Wednesday: 6:00 AM – 10:00 PM", "Thursday: 6:00 AM – 10:00 PM", "Friday: 6:00 AM – 10:00 PM", "Saturday: 8:00 AM – 8:00 PM", "Sunday: 8:00 AM – 8:00 PM"], "estimated": true },
+    "rating": { "value": 4.7, "count": 120 },
+    "socials": [{ "kind": "instagram", "url": "https://www.instagram.com/example" }],
+    "bookingLink": null
+  },
+  "mainAction": { "kind": "whatsapp", "label": "Message us on WhatsApp", "url": "https://wa.me/62361000000" },
+  "brand": { "logo": null, "colors": { "primary": "#ff6b2c", "accent": "#16181d" } },
+  "services": [
+    { "name": "Day pass", "price": null, "description": null },
+    { "name": "Monthly membership", "price": null, "description": null },
+    { "name": "Personal training", "price": null, "description": "One-to-one sessions with a coach." }
+  ],
+  "reviews": [
+    { "firstName": "Ana", "stars": 5, "text": "Example review text one. This is sample data, not a real review.", "when": "a month ago" },
+    { "firstName": "Ben", "stars": 5, "text": "Example review text two. This is sample data, not a real review.", "when": "2 months ago" },
+    { "firstName": "Chris", "stars": 5, "text": "Example review text three. This is sample data, not a real review.", "when": "3 months ago" }
+  ],
+  "photos": [
+    { "file": "photos/example-1.svg", "slot": "Wide shot of the inside", "credit": null, "creditUrl": null, "widthPx": 1200, "heightPx": 900 },
+    { "file": "photos/example-2.svg", "slot": "Equipment", "credit": null, "creditUrl": null, "widthPx": 1200, "heightPx": 900 },
+    { "file": "photos/example-3.svg", "slot": "People training", "credit": null, "creditUrl": null, "widthPx": 1200, "heightPx": 900 }
+  ],
+  "preview": { "expiresAt": "2099-01-01T00:00:00.000Z" }
+}

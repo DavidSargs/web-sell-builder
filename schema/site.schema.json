@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "web-sell-builder/site.schema.json",
+  "title": "site.json v0.1: builder input for one business",
+  "description": "The contract between the pipeline (web-sell-hub) and any builder. Change it only with a new schemaVersion that both sides agree on.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "business"],
+  "properties": {
+    "schemaVersion": { "const": "0.1" },
+    "id": { "type": "string", "description": "Stable business id from the pipeline, e.g. biz_<placeId>." },
+    "language": { "type": "string", "default": "en" },
+    "business": {
+      "type": "object",
+      "required": ["name", "category"],
+      "description": "Needs at least one of phone, email or mapsUrl.",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "pitch": { "type": ["string", "null"], "description": "One line built only from collected facts. No claims we can't back." },
+        "address": { "type": ["string", "null"] },
+        "phone": { "type": ["string", "null"] },
+        "email": { "type": ["string", "null"] },
+        "website": { "type": ["string", "null"], "description": "Their current site, if any. Not linked from the preview." },
+        "mapsUrl": { "type": ["string", "null"] },
+        "location": { "type": ["object", "null"], "properties": { "lat": { "type": "number" }, "lng": { "type": "number" } } },
+        "hours": {
+          "type": ["object", "null"],
+          "properties": {
+            "lines": { "type": "array", "items": { "type": "string" }, "description": "e.g. \"Monday: 6:00 AM – 10:00 PM\"" },
+            "estimated": { "type": "boolean", "description": "true = default for the business type, shown as 'to be confirmed'." }
+          }
+        },
+        "rating": { "type": ["object", "null"], "properties": { "value": { "type": "number" }, "count": { "type": "integer" } } },
+        "socials": { "type": "array", "items": { "type": "object", "properties": { "kind": { "type": "string" }, "url": { "type": "string" } } } },
+        "bookingLink": { "type": ["string", "null"] }
+      }
+    },
+    "mainAction": {
+      "type": ["object", "null"],
+      "description": "The one button the site pushes. If null the builder picks: booking > call > email > directions.",
+      "properties": {
+        "kind": { "enum": ["call", "whatsapp", "booking", "directions", "email"] },
+        "label": { "type": ["string", "null"] },
+        "url": { "type": "string" }
+      }
+    },
+    "brand": {
+      "type": "object",
+      "properties": {
+        "logo": { "type": ["string", "null"], "description": "Path relative to the assets folder, or an https URL." },
+        "colors": {
+          "type": ["object", "null"],
+          "properties": { "primary": { "type": "string", "description": "#rrggbb, buttons and highlights" }, "accent": { "type": ["string", "null"], "description": "#rrggbb, header and dark bands" } }
+        }
+      }
+    },
+    "services": { "type": "array", "items": { "type": "object", "required": ["name"], "properties": { "name": { "type": "string" }, "price": { "type": ["string", "null"] }, "description": { "type": ["string", "null"] } } } },
+    "reviews": {
+      "type": "array",
+      "description": "Real reviews only, copied with the reviewer's first name. Never written by us.",
+      "items": { "type": "object", "required": ["stars", "text"], "properties": { "firstName": { "type": "string" }, "stars": { "type": "number" }, "text": { "type": "string" }, "when": { "type": ["string", "null"] } } }
+    },
+    "photos": {
+      "type": "array",
+      "description": "First photo is the hero. Paths are relative to the assets folder.",
+      "items": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": { "type": "string" },
+          "slot": { "type": ["string", "null"] },
+          "credit": { "type": ["string", "null"], "description": "Photo author, shown under the photo." },
+          "creditUrl": { "type": ["string", "null"] },
+          "widthPx": { "type": ["integer", "null"] },
+          "heightPx": { "type": ["integer", "null"] }
+        }
+      }
+    },
+    "preview": {
+      "type": "object",
+      "properties": {
+        "expiresAt": { "type": ["string", "null"], "format": "date-time" },
+        "slug": { "type": ["string", "null"], "description": "Optional fixed slug. Default: name + 6-char hash of id." }
+      }
+    }
+  }
+}
