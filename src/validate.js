@@ -50,7 +50,7 @@ export function validateSite(site) {
 
   const ma = site.mainAction;
   if (ma != null) {
-    const kinds = ['call', 'whatsapp', 'booking', 'directions', 'email'];
+    const kinds = ['call', 'whatsapp', 'message', 'booking', 'directions', 'email'];
     if (!isObj(ma) || !kinds.includes(ma.kind) || !isStr(ma.url)) {
       errors.push(`mainAction must be { kind: ${kinds.join('|')}, label, url }`);
     }

@@ -3,7 +3,8 @@ import { esc, safeUrl, textOn, initials } from '../../src/util.js';
 
 const ACTION_DEFAULT_LABEL = {
   call: 'Call us',
-  whatsapp: 'Message us',
+  whatsapp: 'Message us on WhatsApp',
+  message: 'Message us',
   booking: 'Book now',
   directions: 'Get directions',
   email: 'Email us',

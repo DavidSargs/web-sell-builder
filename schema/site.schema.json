@@ -39,7 +39,7 @@
       "type": ["object", "null"],
       "description": "The one button the site pushes. If null the builder picks: booking > call > email > directions.",
       "properties": {
-        "kind": { "enum": ["call", "whatsapp", "booking", "directions", "email"] },
+        "kind": { "enum": ["call", "whatsapp", "message", "booking", "directions", "email"], "description": "message = Instagram or Facebook DM link" },
         "label": { "type": ["string", "null"] },
         "url": { "type": "string" }
       }

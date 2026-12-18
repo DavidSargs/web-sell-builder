@@ -4,12 +4,27 @@
   "private": true,
   "description": "Builds static preview sites (Simple / Medium / Wow) from one business JSON file. Stub builder for the web-sell factory; Khachik's builder replaces it with the same interface.",
   "type": "module",
-  "bin": { "web-sell-build": "bin/build.js" },
-  "exports": { ".": "./src/index.js" },
-  "files": ["bin", "src", "schema", "templates"],
-  "engines": { "node": ">=20" },
+  "bin": {
+    "web-sell-build": "bin/build.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "schema",
+    "templates"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "test": "node --test",
     "example": "node bin/build.js --template starter --tiers all --data examples/example-gym.site.json --out out"
-  }
+  },
+  "types": "src/index.d.ts"
 }

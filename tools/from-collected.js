@@ -19,8 +19,11 @@ const expiresAt = new Date(Date.now() + Number(values.days) * 86400000).toISOStr
 const v = (f) => (f && typeof f === 'object' && 'value' in f ? f.value : f ?? null);
 
 export function toSite(b) {
+  // step 2 mainAction: { kind: book|call|write, channel, href, label }
   const colors = b.brandColors ?? b.colors ?? null;
-  const main = v(b.mainAction);
+  const CH = { booking: 'booking', whatsapp: 'whatsapp', phone: 'call', email: 'email', instagram: 'message', facebook: 'message' };
+  const m = b.mainAction;
+  const main = m?.href ? { kind: CH[m.channel] ?? 'call', url: m.href, label: m.label ?? null } : null;
   return {
     schemaVersion: '0.1',
     id: b.id,
@@ -40,9 +43,9 @@ export function toSite(b) {
       socials: (b.socials ?? []).map((s) => ({ kind: s.kind, url: s.url })),
       bookingLink: v(b.bookingLink),
     },
-    mainAction: main?.kind && main?.url ? { kind: main.kind, label: main.label ?? null, url: main.url } : null,
+    mainAction: main,
     brand: {
-      logo: v(b.logo),
+      logo: b.logoFile ?? null,
       colors: colors?.primary ? { primary: colors.primary, accent: colors.accent ?? null } : null,
     },
     services: (b.services ?? []).map((s) => ({ name: s.name, price: s.price ?? null, description: s.description ?? null })),
