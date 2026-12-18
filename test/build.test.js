@@ -36,7 +36,9 @@ test('builds all tiers with banner, noindex and no leftovers', async () => {
     assert.match(html, /To be confirmed/); // estimated hours are labelled
     assert.equal((await readdir(join(out, r.slug, tier, 'img'))).length, 3);
   }
-  assert.ok(JSON.parse(await readFile(join(out, r.slug, 'report.json'), 'utf8')).built.length === 3);
+  const saved = JSON.parse(await readFile(join(out, r.slug, 'report.json'), 'utf8'));
+  assert.ok(saved.built.length === 3);
+  assert.equal(saved.expiresAt, '2099-01-01T00:00:00.000Z');
 });
 
 test('only wow when asked', async () => {

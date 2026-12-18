@@ -54,6 +54,8 @@ export interface BuildReport {
   id: string | null;
   name: string | null;
   slug: string | null;
+  /** Same date the banner shows; null = no expiry */
+  expiresAt: string | null;
   builtAt: string;
   built: Tier[];
   skipped: { tier: Tier; reason: string }[];

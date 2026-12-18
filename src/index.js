@@ -70,6 +70,7 @@ export async function build({ templateId, tiers, site, assetsDir = '.', outDir, 
   const report = {
     builder: 'web-sell-builder', builderVersion: await version(), schemaVersion: SCHEMA_VERSION,
     template: templateId, id: site?.id ?? null, name: site?.business?.name ?? null, slug,
+    expiresAt: site?.preview?.expiresAt ?? null,
     builtAt: new Date().toISOString(), built: [], skipped: [], errors, warnings, checks: {},
   };
   if (errors.length) return report;
