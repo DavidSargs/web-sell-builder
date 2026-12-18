@@ -76,18 +76,25 @@ export async function build({ templateId, tiers, site, assetsDir = '.', outDir, 
 
   const { manifest, render } = await getTemplate(templateId);
   const wanted = parseTiers(tiers);
+  // Photos whose files are missing don't count towards a tier's minimum
+  const usable = [];
+  for (const p of site.photos ?? []) {
+    if (await exists(isAbsolute(p.file) ? p.file : join(assetsDir, p.file))) usable.push(p);
+    else warnings.push(`photo not found: ${p.file}`);
+  }
+  const counted = { ...site, photos: usable };
   const bizDir = join(outDir, slug);
 
   for (const tier of wanted) {
     const tierDef = manifest.tiers[tier];
     if (!tierDef) { report.skipped.push({ tier, reason: `template ${templateId} has no ${tier} tier` }); continue; }
-    const short = tierShortfall(site, tierDef.requires);
+    const short = tierShortfall(counted, tierDef.requires);
     if (short) { report.skipped.push({ tier, reason: short }); continue; }
 
     const dir = join(bizDir, tier);
     await mkdir(join(dir, 'img'), { recursive: true });
-    const ctx = await copyAssets(site, assetsDir, dir, warnings);
-    const page = render(site, tier, ctx, manifest);
+    const ctx = await copyAssets(counted, assetsDir, dir, warnings);
+    const page = render(counted, tier, ctx, manifest);
     const html = wrapPage(page, site, { studioName, tier });
     await writeFile(join(dir, 'index.html'), html);
     await writeFile(join(dir, 'styles.css'), page.css);

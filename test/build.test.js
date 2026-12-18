@@ -68,3 +68,12 @@ test('rejects input without a way to contact the business', () => {
   const { errors } = validateSite({ schemaVersion: '0.1', id: 'x', business: { name: 'A', category: 'Gym' } });
   assert.ok(errors.some((e) => e.includes('phone, email or mapsUrl')));
 });
+
+test('missing photo files do not count towards a tier', async () => {
+  const site = await example();
+  site.photos[2].file = 'photos/does-not-exist.jpg';
+  const out = await mkdtemp(join(tmpdir(), 'wsb-'));
+  const r = await build({ templateId: 'starter', tiers: 'all', site, assetsDir: examples, outDir: out });
+  assert.deepEqual(r.built, ['simple']);
+  assert.ok(r.warnings.some((w) => w.includes('does-not-exist')));
+});
