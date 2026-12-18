@@ -1,0 +1,19 @@
+name = "web-sell-preview"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Empty until the studio preview domain is bought. Then set it (e.g. "yourstudio.site"),
+# add the route below and redeploy; previews then live at https://<slug>.<domain>/.
+[vars]
+PREVIEW_DOMAIN = ""
+
+# routes = [{ pattern = "*.yourstudio.site/*", zone_name = "yourstudio.site" }]
+
+[[r2_buckets]]
+binding = "PREVIEWS"
+bucket_name = "web-sell-previews"
+
+# Daily at 03:00 UTC: delete expired previews.
+[triggers]
+crons = ["0 3 * * *"]
