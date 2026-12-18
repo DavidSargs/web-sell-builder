@@ -28,3 +28,37 @@ test('args', () => {
   assert.equal(o.out, 'o'); assert.deepEqual(o.slugs, ['s']); assert.equal(o.days, 7);
   assert.throws(() => parseArgs(['--nope']));
 });
+
+test('uploadPreview sends every file, then meta.json last, and returns links', async () => {
+  const { createServer } = await import('node:http');
+  const { mkdtemp } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { join, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const { readFile } = await import('node:fs/promises');
+  const { build } = await import('../src/index.js');
+  const { uploadPreview } = await import('../host/upload.js');
+  const examples = join(dirname(fileURLToPath(import.meta.url)), '..', 'examples');
+  const site = JSON.parse(await readFile(join(examples, 'example-gym.site.json'), 'utf8'));
+  const out = await mkdtemp(join(tmpdir(), 'wsb-up-'));
+  const r = await build({ templateId: 'starter', tiers: ['medium'], site, assetsDir: examples, outDir: out });
+  const seen = [];
+  const srv = createServer((req, res) => {
+    seen.push(`${req.method} ${req.url} ${req.headers.authorization}`);
+    req.resume();
+    req.on('end', () => { res.setHeader('Content-Type', 'application/json'); res.end('{"ok":true}'); });
+  });
+  await new Promise((ok) => srv.listen(0, ok));
+  const hostUrl = `http://127.0.0.1:${srv.address().port}`;
+  try {
+    const up = await uploadPreview({ outDir: out, slug: r.slug, hostUrl, token: 't0k' });
+    assert.equal(up.links.medium, `${hostUrl}/${r.slug}/medium/`);
+    assert.equal(up.expiresAt, '2099-01-01T00:00:00.000Z');
+    assert.ok(seen.every((s) => s.endsWith('Bearer t0k')));
+    assert.ok(seen.at(-1).includes(`/_admin/object/${r.slug}/meta.json`));
+    assert.ok(!seen.some((s) => s.includes('robots.txt') || s.includes('_headers')));
+    assert.ok(seen.some((s) => s.includes('/medium/index.html')));
+  } finally {
+    srv.close();
+  }
+});

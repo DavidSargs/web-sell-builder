@@ -81,6 +81,33 @@ async function pool(items, n, fn) {
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) await fn(items[i++]); }));
 }
 
+/**
+ * Uploads one built business (<outDir>/<slug>/) and returns its links, or null when nothing was built.
+ * Used by the CLI below and by web-sell-hub step 3: import { uploadPreview } from 'web-sell-builder/host/upload'.
+ */
+export async function uploadPreview({ outDir, slug, hostUrl, token, domain = '', days = 30, concurrency = 8 }) {
+  if (!hostUrl || !token) throw new Error('Set PREVIEW_HOST_URL and PREVIEW_UPLOAD_TOKEN.');
+  const dir = join(outDir, slug);
+  const report = JSON.parse(await readFile(join(dir, 'report.json'), 'utf8'));
+  const meta = makeMeta(report, { days });
+  if (!meta) return null;
+  const files = [];
+  for (const tier of meta.tiers) {
+    for (const f of await walk(join(dir, tier))) if (!SKIP.has(f.split(sep).pop())) files.push(f);
+  }
+  let bytes = 0;
+  await pool(files, concurrency, async (f) => {
+    const key = [slug, ...relative(dir, f).split(sep)].join('/');
+    const body = await readFile(f);
+    bytes += (await stat(f)).size;
+    await api(hostUrl, token, 'PUT', `/_admin/object/${key.split('/').map(encodeURIComponent).join('/')}`, body, TYPES[f.split('.').pop().toLowerCase()]);
+  });
+  // meta.json last, so the preview goes live only once all its files are there
+  await api(hostUrl, token, 'PUT', `/_admin/object/${encodeURIComponent(slug)}/meta.json`, JSON.stringify(meta), TYPES.json);
+  const links = Object.fromEntries(meta.tiers.map((t) => [t, previewLink({ hostUrl, domain, slug, tier: t })]));
+  return { slug, name: meta.name, files: files.length, bytes, expiresAt: meta.expiresAt, links };
+}
+
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help) { console.log(readHelp()); return; }
@@ -96,26 +123,11 @@ async function main() {
   const slugs = o.slugs.length ? o.slugs : (await readdir(o.out, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name);
   const results = [];
   for (const slug of slugs) {
-    const dir = join(o.out, slug);
-    const report = JSON.parse(await readFile(join(dir, 'report.json'), 'utf8'));
-    const meta = makeMeta(report, { days: o.days });
-    if (!meta) { console.log(`skip ${slug}: nothing built`); continue; }
-    const files = [];
-    for (const tier of meta.tiers) {
-      for (const f of await walk(join(dir, tier))) if (!SKIP.has(f.split(sep).pop())) files.push(f);
-    }
-    let bytes = 0;
-    await pool(files, o.concurrency, async (f) => {
-      const key = [slug, ...relative(dir, f).split(sep)].join('/');
-      const body = await readFile(f);
-      bytes += (await stat(f)).size;
-      await api(hostUrl, token, 'PUT', `/_admin/object/${key.split('/').map(encodeURIComponent).join('/')}`, body, TYPES[f.split('.').pop().toLowerCase()]);
-    });
-    await api(hostUrl, token, 'PUT', `/_admin/object/${encodeURIComponent(slug)}/meta.json`, JSON.stringify(meta), TYPES.json);
-    const links = Object.fromEntries(meta.tiers.map((t) => [t, previewLink({ hostUrl, domain: o.domain, slug, tier: t })]));
-    results.push({ slug, name: meta.name, files: files.length, bytes, expiresAt: meta.expiresAt, links });
-    console.log(`${slug}: ${files.length} files, ${(bytes / 1e6).toFixed(1)} MB, expires ${meta.expiresAt.slice(0, 10)}`);
-    for (const [t, l] of Object.entries(links)) console.log(`  ${t.padEnd(6)} ${l}`);
+    const r = await uploadPreview({ outDir: o.out, slug, hostUrl, token, domain: o.domain, days: o.days, concurrency: o.concurrency });
+    if (!r) { console.log(`skip ${slug}: nothing built`); continue; }
+    results.push(r);
+    console.log(`${slug}: ${r.files} files, ${(r.bytes / 1e6).toFixed(1)} MB, expires ${r.expiresAt.slice(0, 10)}`);
+    for (const [t, l] of Object.entries(r.links)) console.log(`  ${t.padEnd(6)} ${l}`);
   }
   if (process.env.UPLOAD_JSON) console.log(JSON.stringify(results));
 }

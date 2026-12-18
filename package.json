@@ -11,13 +11,19 @@
     ".": {
       "types": "./src/index.d.ts",
       "default": "./src/index.js"
+    },
+    "./host/upload": {
+      "types": "./host/upload.d.ts",
+      "default": "./host/upload.js"
     }
   },
   "files": [
     "bin",
     "src",
     "schema",
-    "templates"
+    "templates",
+    "host/upload.js",
+    "host/upload.d.ts"
   ],
   "engines": {
     "node": ">=20"
