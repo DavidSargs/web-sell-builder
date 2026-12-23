@@ -3,12 +3,12 @@ main = "worker.js"
 compatibility_date = "2026-12-01"
 workers_dev = true
 
-# Empty until the studio preview domain is bought. Then set it (e.g. "yourstudio.site"),
-# add the route below and redeploy; previews then live at https://<slug>.<domain>/.
-[vars]
-PREVIEW_DOMAIN = ""
+# Previews live at https://<slug>.nookfront.com/. The wildcard also catches www, so the studio
+# site needs its own, more specific route (or custom domain). The bare domain is not matched.
+routes = [{ pattern = "*.nookfront.com/*", zone_name = "nookfront.com" }]
 
-# routes = [{ pattern = "*.yourstudio.site/*", zone_name = "yourstudio.site" }]
+[vars]
+PREVIEW_DOMAIN = "nookfront.com"
 
 [[r2_buckets]]
 binding = "PREVIEWS"

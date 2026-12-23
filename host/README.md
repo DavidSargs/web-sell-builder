@@ -34,11 +34,13 @@ node host/upload.js --delete <slug>          # take one down now
 
 Expiry comes from `report.json` `expiresAt` (the date the banner shows), else upload time + `--days` (30).
 
-## Adding the studio domain later
+## The preview domain
 
-1. Buy the domain in Cloudflare, so its DNS is on Cloudflare.
-2. DNS: add `*` as a proxied AAAA record to `100::`.
-3. In `wrangler.toml`: set `PREVIEW_DOMAIN`, uncomment `routes`, then `npx wrangler deploy`.
-4. Upload with `--domain <domain>` to print subdomain links.
+Previews run on `nookfront.com` (bought 2026-12-23 in the same Cloudflare account):
 
-Use a domain only for previews, separate from the studio site and email domain.
+- DNS: a proxied A record `*` to `192.0.2.1` (a placeholder address; the Worker answers, there is no server).
+- `wrangler.toml`: `PREVIEW_DOMAIN` and the `*.nookfront.com/*` route. After a change: `npx wrangler deploy`.
+- Uploads: set `PREVIEW_DOMAIN=nookfront.com` (or `--domain nookfront.com`) to print subdomain links.
+
+The studio site and previews share this domain for now. If previews ever get flagged as spam or phishing,
+move them to a separate domain so the studio's own site and email are not hurt.
