@@ -18,7 +18,7 @@
 
 const SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const TIER_RE = /^(simple|medium|wow)$/;
-const META_TTL = 300; // seconds the edge keeps meta.json before re-reading R2
+const META_TTL = 5; // seconds the edge keeps meta.json before re-reading R2: a new version shows this fast
 
 const TYPES = {
   html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8',
@@ -84,19 +84,18 @@ async function handle(request, env, ctx) {
   if (file.some((p) => p === '..' || p === '.' || p.startsWith('_'))) return page(404, 'Not found', 'This page is not part of the preview.');
   const key = [slug, tier, ...(file.length ? file : ['index.html'])].map(decodeURIComponent).join('/');
 
-  // Edge cache first: files never change under one URL until the preview is re-uploaded,
-  // and a re-upload purges nothing, so keep the edge copy short for HTML.
+  const ext = key.split('.').pop().toLowerCase();
+  const isHtml = ext === 'html';
+  // Never cache past the expiry moment.
+  const left = Math.max(0, Math.floor((Date.parse(meta.expiresAt) - Date.now()) / 1000));
+  const maxAge = Math.min(isHtml ? 300 : 86400, left);
+  // Edge cache first. The key holds the upload's time, so a new version never gets a file of the one before.
   const cache = caches.default;
-  const cacheKey = new Request(url.toString(), { method: 'GET' });
+  const cacheKey = new Request(`https://files.internal/${encodeURIComponent(meta.uploadedAt || '')}/${key}`);
   let res = await cache.match(cacheKey);
   if (!res) {
     const obj = await env.PREVIEWS.get(key);
     if (!obj) return page(404, 'Not found', 'This page is not part of the preview.');
-    const ext = key.split('.').pop().toLowerCase();
-    const isHtml = ext === 'html';
-    // Never cache past the expiry moment.
-    const left = Math.max(0, Math.floor((Date.parse(meta.expiresAt) - Date.now()) / 1000));
-    const maxAge = Math.min(isHtml ? 300 : 86400, left);
     res = new Response(obj.body, {
       headers: {
         'Content-Type': TYPES[ext] || 'application/octet-stream',
@@ -107,18 +106,23 @@ async function handle(request, env, ctx) {
     });
     if (maxAge > 0) ctx.waitUntil(cache.put(cacheKey, res.clone()));
   }
-  return request.method === 'HEAD' ? new Response(null, res) : res;
+  // Set again for the visitor: Cloudflare writes its own, longer time (4 hours) on what comes from the cache.
+  // The browser asks for a page every time, so a change shows as soon as the edge copy is renewed.
+  const headers = new Headers(res.headers);
+  headers.set('Cache-Control', isHtml ? 'no-cache' : `public, max-age=${maxAge}`);
+  return new Response(request.method === 'HEAD' ? null : res.body, { status: res.status, headers });
 }
 
 async function getMeta(env, ctx, slug) {
   const cache = caches.default;
   const cacheKey = new Request(`https://meta.internal/${slug}`);
   const hit = await cache.match(cacheKey);
-  if (hit) return hit.status === 200 ? hit.json() : null;
+  if (hit) return hit.json();
   const obj = await env.PREVIEWS.get(`${slug}/meta.json`);
-  const meta = obj ? await obj.json() : null;
-  const body = meta ? JSON.stringify(meta) : 'null';
-  ctx.waitUntil(cache.put(cacheKey, new Response(body, { status: meta ? 200 : 404, headers: { 'Cache-Control': `max-age=${META_TTL}` } })));
+  // "Not there" is never kept: a preview that goes online again must work at once.
+  if (!obj) return null;
+  const meta = await obj.json();
+  ctx.waitUntil(cache.put(cacheKey, new Response(JSON.stringify(meta), { headers: { 'Cache-Control': `max-age=${META_TTL}` } })));
   return meta;
 }
 
